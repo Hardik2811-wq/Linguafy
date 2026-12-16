@@ -5,12 +5,19 @@ import {
   HelpCircle, LayoutDashboard, MessageCircle, MoreHorizontal, PenLine, Play, RotateCcw,
   Send, Sparkles, Star, Target, Trophy, UserRound, Volume2, X, Zap
 } from 'lucide-react';
+import './lab.css';
 import './styles.css';
 import './auth.css';
 import './insights.css';
 import './placement.css';
+import './functions/grammar.css';
+import GrammarLabV2 from './functions/GrammarLabV2.jsx';
+import { isGrammarLabV2FeatureEnabled } from './functions/grammarLabV2Client.js';
+
+
 import { api, clearSession, getStoredUser, setSession } from './api.js';
 
+/** @type {Array<[string, string, typeof BookOpen]>} */
 const nav = [
   ['overview', 'Overview', LayoutDashboard],
   ['placement', 'Placement test', Target],
@@ -26,7 +33,7 @@ function App() {
   const [toast, setToast] = useState('');
   const [user, setUser] = useState(getStoredUser());
   const [placementDone, setPlacementDone] = useState(() => localStorage.getItem('linguafy_placement_done') === 'true');
-  const notify = (message) => { setToast(message); setTimeout(() => setToast(''), 2600); };
+  const notify = React.useCallback((message) => { setToast(message); setTimeout(() => setToast(''), 2600); }, []);
 
   // Check placement status on login / mount
   useEffect(() => {
@@ -75,14 +82,20 @@ function App() {
   };
 
   return <div className="shell">
-    <Sidebar view={view} setView={guardedSetView} user={user} locked={needsPlacement} onSignOut={() => { clearSession(); setUser(null); setPlacementDone(false); localStorage.removeItem('linguafy_placement_done'); notify('You have been signed out'); }} />
-    <main className="main">
-      <Topbar user={user} />
+    {view !== 'grammar' && <Sidebar view={view} setView={guardedSetView} user={user} locked={needsPlacement} onSignOut={() => { clearSession(); setUser(null); setPlacementDone(false); localStorage.removeItem('linguafy_placement_done'); notify('You have been signed out'); }} />}
+    <main className={view === 'grammar' ? 'main-grammar-full' : 'main'}>
+      {view !== 'grammar' && <Topbar user={user} />}
       {!user ? <Auth onAuthenticated={handleAuthenticated} /> : <>
         {view === 'overview' && <Overview setView={guardedSetView} user={user} />}
         {view === 'placement' && <PlacementTest setView={guardedSetView} notify={notify} user={user} onLevelUpdated={handleLevelUpdated} onPlacementCompleted={handlePlacementCompleted} isOnboarding={needsPlacement} />}
         {view === 'writing' && <Writing notify={notify} />}
-        {view === 'grammar' && <GrammarEnhanced notify={notify} />}
+        {view === 'grammar' && (
+          isGrammarLabV2FeatureEnabled()
+            ? <GrammarLabV2 notify={notify} user={user} setView={guardedSetView} />
+            : (
+              <button onClick={() => setView('overview')}>Grammar Lab is unavailable. Return to overview</button>
+            )
+        )}
         {view === 'vocabulary' && <VocabularyEnhanced notify={notify} />}
         {view === 'exam' && <Exam notify={notify} />}
         {view === 'roleplay' && <Roleplay notify={notify} />}
@@ -97,7 +110,7 @@ function Auth({ onAuthenticated }) {
   const [form, setForm] = useState({ name: '', email: '', password: '', estimatedLevel: 'confident' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  
+
   const submit = async (event) => {
     event.preventDefault();
     setLoading(true);
@@ -133,8 +146,8 @@ function Auth({ onAuthenticated }) {
           {mode === 'signup' && <label>Name<input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Your name"/></label>}
           <label>Email<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="you@example.com"/></label>
         </div>
-        <label>Password<input required type="password" minLength="8" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="At least 8 characters"/></label>
-        
+        <label>Password<input required type="password" minLength={8} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="At least 8 characters"/></label>
+
         {mode === 'signup' && (
           <div className="auth-level-picker">
             <label>How comfortable are you with English?</label>
@@ -151,13 +164,13 @@ function Auth({ onAuthenticated }) {
             </div>
           </div>
         )}
-        
+
         {error && <p className="form-error">{error}</p>}
         <button className="primary auth-submit" disabled={loading}>
           {loading ? <><span className="loader"/> Please wait</> : mode === 'login' ? 'Sign in' : 'Create account'} <ArrowRight size={16}/>
         </button>
       </form>
-      <button className="auth-switch" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}>
+      <button type="button" className="auth-switch" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}>
         {mode === 'login' ? 'New to Linguafy? Create an account' : 'Already have an account? Sign in'}
       </button>
     </div>
@@ -373,7 +386,7 @@ function InsightList({ title, items, tone }) {
 
 function PlacementTest({ setView, notify, user, onLevelUpdated, onPlacementCompleted, isOnboarding }) {
   const [phase, setPhase] = useState('welcome'); // 'welcome' | 'countdown' | 'test' | 'results'
-  const [countdownStep, setCountdownStep] = useState(3);
+  const [countdownStep, setCountdownStep] = useState(/** @type {number | 'Go!'} */ (3));
   const [sessionId, setSessionId] = useState(null);
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [selectedOption, setSelectedOption] = useState(null);
@@ -423,10 +436,10 @@ function PlacementTest({ setView, notify, user, onLevelUpdated, onPlacementCompl
         'B2': 'confident',
         'C1': 'fluent', 'C2': 'fluent'
       };
-      
+
       const estimated_level = user?.level ? levelMapping[user.level] || 'confident' : 'confident';
-      
-      const data = await api('/api/placement/start', { 
+
+      const data = await api('/api/placement/start', {
         method: 'POST',
         body: { estimated_level }
       });
@@ -898,11 +911,6 @@ function HeatmapQuestionModal({ topic, onClose }) {
             <div className="heatmap-q-text">{idx + 1}. {q.question}</div>
             <div className="heatmap-q-ans">
               Your Answer: <b style={{ color: q.isCorrect ? '#047857' : '#b91c1c' }}>{q.userAnswer || 'No answer'}</b>
-              {!q.isCorrect && (
-                <span style={{ marginLeft: 12, color: '#047857' }}>
-                  Correct: <b>{q.correctAnswer}</b>
-                </span>
-              )}
             </div>
             {q.explanation && (
               <div className="heatmap-q-expl">

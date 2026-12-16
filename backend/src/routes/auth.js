@@ -23,10 +23,26 @@ router.post('/signup', async (req, res, next) => { try {
 } catch (error) { next(error); } });
 
 router.post('/login', async (req, res, next) => { try {
-  const input = valid(loginSchema, req.body); if (!isSupabaseConfigured()) { const user = local.findUser(input.email); if (!user || user.password !== input.password) throw Object.assign(new Error('Create a local account first, or configure Supabase in backend/.env.'), { status: 401 }); return res.json({ success: true, user, token: local.session(user), local_mode: true }); } const { data, error } = await publicAuth().auth.signInWithPassword(input);
+  const input = valid(loginSchema, req.body); if (!isSupabaseConfigured()) { const user = local.authenticate(input.email,input.password); if (!user) throw Object.assign(new Error('Create a local account first, or configure Supabase in backend/.env.'), { status: 401 }); return res.json({ success: true, user, token: local.session(user), local_mode: true }); } const { data, error } = await publicAuth().auth.signInWithPassword(input);
   if (error || !data.user || !data.session) throw Object.assign(new Error(error?.message || 'Unable to sign in.'), { status: 401 });
   const profile = await dbError(await admin().from('users').select('id,email,name,language_level').eq('id', data.user.id).maybeSingle());
   res.json({ success: true, user: { id: data.user.id, email: data.user.email, name: profile?.name || data.user.user_metadata?.name || 'Learner', level: profile?.language_level || 'B2' }, token: data.session.access_token });
 } catch (error) { next(error); } });
 router.get('/me', requireAuth, async (req, res, next) => { try { if (!isSupabaseConfigured()) return res.json({ user: req.user, local_mode: true }); const profile = await dbError(await admin().from('users').select('id,email,name,language_level').eq('id', req.user.id).maybeSingle()); res.json({ user: { id: req.user.id, email: req.user.email, name: profile?.name || 'Learner', level: profile?.language_level || 'B2' } }); } catch (error) { next(error); } });
+
+router.post('/update-level', requireAuth, async (req, res, next) => {
+  try {
+    const { level } = req.body;
+    if (!['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].includes(level)) {
+      return res.status(400).json({ error: 'Invalid CEFR level.' });
+    }
+    if (!isSupabaseConfigured()) {
+      const u = local.updateUserLevel(req.user.id, level);
+      return res.json({ success: true, level: u.level });
+    }
+    await dbError(await admin().from('users').update({ language_level: level, updated_at: new Date().toISOString() }).eq('id', req.user.id));
+    res.json({ success: true, level });
+  } catch (error) { next(error); }
+});
+
 export default router;

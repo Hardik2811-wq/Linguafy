@@ -17,6 +17,12 @@ import {
 const router = express.Router();
 const activeSessions = new Map();
 
+// Older stored heatmaps may still contain accepted answers.
+function learnerResults(results) {
+  return JSON.parse(JSON.stringify(results, (key,value) =>
+    key === 'correctAnswer' || key === 'correct_answer' ? undefined : value));
+}
+
 // Zod schemas
 const submitAnswerSchema = z.object({
   session_id: z.string().min(1),
@@ -90,8 +96,11 @@ router.post('/submit-answer', requireAuth, async (req, res, next) => {
     const { session_id, question_id, user_answer_index, confidence, time_taken_seconds } = parsed.data;
     const session = activeSessions.get(session_id) || (isSupabaseConfigured() ? null : local.placementSessions.get(session_id));
 
-    if (!session) {
+    if (!session || session.userId !== req.user.id) {
       return res.status(404).json({ error: 'Placement session not found or expired. Please start a new test.' });
+    }
+    if (session.currentQuestionId !== question_id) {
+      return res.status(409).json({ error: 'Question does not match the active placement question.' });
     }
 
     const bank = getQuestionBank();
@@ -158,6 +167,9 @@ router.post('/submit-answer', requireAuth, async (req, res, next) => {
       }
     }
 
+    // Claim completion before the first async save to reject concurrent retries.
+    activeSessions.delete(session_id);
+    local.placementSessions.delete(session_id);
     // Finished test -> calculate comprehensive results
     const results = calculateFinalResults(session.responses, session.abilityScore);
     results.startedAt = session.startedAt;
@@ -197,13 +209,11 @@ router.post('/submit-answer', requireAuth, async (req, res, next) => {
       local.placementAttempts.set(req.user.id, results);
     }
 
-    activeSessions.delete(session_id);
-
     res.json({
       completed: true,
       questionNumber: 30,
       totalQuestions: 30,
-      results
+      results: learnerResults(results)
     });
   } catch (err) {
     next(err);
@@ -216,7 +226,7 @@ router.get('/latest', requireAuth, async (req, res, next) => {
     if (!isSupabaseConfigured()) {
       const attempt = local.placementAttempts.get(req.user.id);
       if (!attempt) return res.json({ hasAttempt: false });
-      return res.json({ hasAttempt: true, results: attempt });
+      return res.json({ hasAttempt: true, results: learnerResults(attempt) });
     }
 
     const { data, error } = await admin()
@@ -237,7 +247,7 @@ router.get('/latest', requireAuth, async (req, res, next) => {
         finalLevel: data.final_level,
         abilityScore: data.ability_score,
         cpvScores: data.cpv_scores,
-        grammarHeatmap: data.grammar_heatmap,
+        grammarHeatmap: learnerResults(data.grammar_heatmap ?? {}),
         vocabTierReached: data.vocab_tier_reached,
         completedAt: data.completed_at
       }

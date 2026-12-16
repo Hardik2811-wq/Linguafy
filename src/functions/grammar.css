@@ -1,0 +1,900 @@
+/* ======================================================== */
+/* LINGUAFY MASTER GRAMMAR LAB STYLING (MATCHING DESIGN)     */
+/* ======================================================== */
+
+.gl-master {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  font-family: inherit;
+  color: #1e293b;
+}
+
+/* 1. Header Row */
+.gl-m-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.gl-m-greeting h1 {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 0.2rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gl-m-greeting p {
+  color: #64748b;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.gl-m-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.gl-m-date-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.gl-m-level-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: white;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+/* 2. Top 4 Stat Cards Grid */
+.gl-m-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.gl-m-stat-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid #edf2f7;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.6rem;
+  position: relative;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.gl-m-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+}
+
+.gl-m-stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.gl-m-stat-body {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.gl-m-stat-val {
+  font-size: 1.95rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1;
+}
+
+.gl-m-stat-change {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.gl-m-stat-change.up {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.gl-m-stat-change.down {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.gl-m-stat-sub {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* 3. Main Dashboard 2-Column Layout */
+.gl-m-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1.5rem;
+}
+
+@media (max-width: 1024px) {
+  .gl-m-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gl-m-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.gl-m-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+/* Section Header */
+.gl-m-sec-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.8rem;
+}
+
+.gl-m-sec-title {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+}
+
+.gl-m-sec-sub {
+  font-size: 0.82rem;
+  color: #64748b;
+  margin: 0.15rem 0 0 0;
+}
+
+.gl-m-view-all {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #6366f1;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+/* 4. "Recommended for you" Cards (Image 3) */
+.gl-rec-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.gl-rec-box {
+  border-radius: 18px;
+  padding: 1.25rem;
+  border: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.gl-rec-box:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+}
+
+.gl-rec-box.weak {
+  background: #fffafa;
+  border-color: #fee2e2;
+}
+
+.gl-rec-box.improving {
+  background: #fffdf5;
+  border-color: #fef3c7;
+}
+
+.gl-rec-box.strong {
+  background: #f7fdf9;
+  border-color: #d1fae5;
+}
+
+.gl-rec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.gl-rec-icon-wrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.gl-rec-tag-pill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  text-transform: capitalize;
+}
+
+.gl-rec-tag-pill.weak {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.gl-rec-tag-pill.improving {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.gl-rec-tag-pill.strong {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.gl-rec-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0.6rem 0 0 0;
+  line-height: 1.3;
+}
+
+.gl-rec-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: #64748b;
+  margin-top: 0.4rem;
+}
+
+.gl-rec-meta b {
+  color: #0f172a;
+}
+
+.gl-rec-btn-action {
+  width: 100%;
+  padding: 0.55rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  transition: all 0.15s;
+}
+
+.gl-rec-box.weak .gl-rec-btn-action {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.gl-rec-box.weak .gl-rec-btn-action:hover {
+  background: #ef4444;
+  color: white;
+}
+
+.gl-rec-box.improving .gl-rec-btn-action {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.gl-rec-box.improving .gl-rec-btn-action:hover {
+  background: #f59e0b;
+  color: white;
+}
+
+.gl-rec-box.strong .gl-rec-btn-action {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.gl-rec-box.strong .gl-rec-btn-action:hover {
+  background: #10b981;
+  color: white;
+}
+
+/* ======================================================== */
+/* 5. FORMULA CARDS SECTION (MATCHING IMAGE 2)              */
+/* ======================================================== */
+.gl-formula-section {
+  background: #0f172a;
+  border-radius: 20px;
+  padding: 1.5rem 1.6rem;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.gl-fc-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.gl-fc-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: white;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gl-fc-category-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+
+.gl-fc-cat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.gl-fc-cat-btn:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.gl-fc-cat-btn.active {
+  background: white;
+  color: #0f172a;
+  border-color: white;
+}
+
+.gl-formula-carousel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 0.3rem;
+}
+
+.gl-fcard {
+  height: 155px;
+  border-radius: 16px;
+  padding: 1.2rem;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.gl-fcard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+}
+
+/* Card color themes matching Image 2 */
+.gl-fcard.c-blue {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+.gl-fcard.c-green {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+.gl-fcard.c-red {
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+}
+.gl-fcard.c-purple {
+  background: linear-gradient(135deg, #a855f7, #9333ea);
+}
+.gl-fcard.c-amber {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.gl-fcard-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.gl-fcard-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gl-fcard-count {
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.gl-fcard-icon-bubble {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+/* ======================================================== */
+/* 6. ALL TOPICS GRID & MESH CARDS (IMAGE 3)                */
+/* ======================================================== */
+.gl-all-topics-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.gl-grid-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.gl-topics-mgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.gl-topic-tile {
+  background: white;
+  border-radius: 16px;
+  padding: 1.25rem;
+  border: 1px solid #edf2f7;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.gl-topic-tile:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+}
+
+.gl-topic-tile-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.gl-tile-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6366f1;
+}
+
+.gl-tile-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0.6rem 0 0 0;
+}
+
+.gl-tile-body {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.gl-tile-ring-wrap {
+  width: 58px;
+  height: 58px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gl-tile-ring-svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.gl-tile-ring-bg {
+  fill: none;
+  stroke: #f1f5f9;
+  stroke-width: 5;
+}
+
+.gl-tile-ring-fg {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+.gl-tile-ring-text {
+  position: absolute;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.gl-tile-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.74rem;
+  color: #64748b;
+}
+
+.gl-tile-meta-list b {
+  color: #1e293b;
+}
+
+/* ======================================================== */
+/* 7. RIGHT SIDEBAR WIDGETS (IMAGE 3)                       */
+/* ======================================================== */
+
+/* Semi-circular Confidence Calibration Gauge */
+.gl-gauge-card {
+  background: white;
+  border-radius: 18px;
+  padding: 1.4rem;
+  border: 1px solid #edf2f7;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.8rem;
+}
+
+.gl-gauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.gl-gauge-arc-wrap {
+  position: relative;
+  width: 180px;
+  height: 100px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.gl-gauge-arc-svg {
+  width: 180px;
+  height: 180px;
+  position: absolute;
+  top: 0;
+}
+
+.gl-gauge-val-box {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gl-gauge-val-num {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1;
+}
+
+.gl-gauge-val-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #10b981;
+  margin-top: 0.2rem;
+}
+
+.gl-gauge-comment {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.gl-gauge-legend {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  color: #64748b;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 0.6rem;
+}
+
+.gl-glegend-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gl-gdot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 0.4rem;
+}
+.gl-gdot.red { background: #ef4444; }
+.gl-gdot.green { background: #10b981; }
+
+/* Weak Spot Mixer Card (Image 3) */
+.gl-side-mixer-card {
+  background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+  border: 1.5px solid #ddd6fe;
+  border-radius: 18px;
+  padding: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.gl-sm-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #4338ca;
+  margin: 0;
+}
+
+.gl-sm-desc {
+  font-size: 0.8rem;
+  color: #6d28d9;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.gl-sm-btn {
+  width: 100%;
+  padding: 0.7rem;
+  background: #6366f1;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  transition: all 0.2s;
+}
+
+.gl-sm-btn:hover {
+  background: #4f46e5;
+  transform: translateY(-1px);
+}
+
+/* Weekly Progress Chart Widget (Image 3) */
+.gl-side-chart-card {
+  background: white;
+  border-radius: 18px;
+  padding: 1.3rem;
+  border: 1px solid #edf2f7;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.gl-side-chart-svg {
+  width: 100%;
+  height: 90px;
+}
+
+/* Recent Achievements Widget (Image 3) */
+.gl-side-achieve-card {
+  background: white;
+  border-radius: 18px;
+  padding: 1.3rem;
+  border: 1px solid #edf2f7;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.gl-achieve-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.gl-achieve-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.gl-achieve-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.gl-achieve-icon.flame { background: #fffbeb; color: #f59e0b; }
+.gl-achieve-icon.shield { background: #ecfdf5; color: #10b981; }
+.gl-achieve-icon.star { background: #eff6ff; color: #3b82f6; }
+
+.gl-achieve-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.gl-achieve-desc {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* ======================================================== */
+/* 8. ADAPTIVE PRACTICE DRILL MODAL / FULL VIEW             */
+/* ======================================================== */
+.gl-practice-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  animation: fadeIn 0.25s ease;
+}
+
+.gl-practice-top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.gl-back-dash-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.gl-back-dash-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+/* Formula Modal */
+.gl-formula-modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(6px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  animation: fadeIn 0.2s ease;
+}
+
+.gl-formula-modal-content {
+  background: white;
+  border-radius: 20px;
+  padding: 2rem;
+  max-width: 540px;
+  width: 100%;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  position: relative;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
