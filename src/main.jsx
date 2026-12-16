@@ -5,12 +5,19 @@ import {
   HelpCircle, LayoutDashboard, MessageCircle, MoreHorizontal, PenLine, Play, RotateCcw,
   Send, Sparkles, Star, Target, Trophy, UserRound, Volume2, X, Zap
 } from 'lucide-react';
+import './lab.css';
 import './styles.css';
 import './auth.css';
 import './insights.css';
 import './placement.css';
+import './functions/grammar.css';
+import GrammarLabV2 from './functions/GrammarLabV2.jsx';
+import { isGrammarLabV2FeatureEnabled } from './functions/grammarLabV2Client.js';
+
+
 import { api, clearSession, getStoredUser, setSession } from './api.js';
 
+/** @type {Array<[string, string, typeof BookOpen]>} */
 const nav = [
   ['overview', 'Overview', LayoutDashboard],
   ['placement', 'Placement test', Target],
@@ -25,7 +32,7 @@ function App() {
   const [view, setView] = useState('overview');
   const [toast, setToast] = useState('');
   const [user, setUser] = useState(getStoredUser());
-  const notify = (message) => { setToast(message); setTimeout(() => setToast(''), 2600); };
+  const notify = React.useCallback((message) => { setToast(message); setTimeout(() => setToast(''), 2600); }, []);
 
   const handleLevelUpdated = (newLevel) => {
     const updated = { ...user, level: newLevel };
@@ -38,14 +45,20 @@ function App() {
   };
 
   return <div className="shell">
-    <Sidebar view={view} setView={setView} user={user} onSignOut={() => { clearSession(); setUser(null); notify('You have been signed out'); }} />
-    <main className="main">
-      <Topbar user={user} />
+    {view !== 'grammar' && <Sidebar view={view} setView={setView} user={user} onSignOut={() => { clearSession(); setUser(null); notify('You have been signed out'); }} />}
+    <main className={view === 'grammar' ? 'main-grammar-full' : 'main'}>
+      {view !== 'grammar' && <Topbar user={user} />}
       {!user ? <Auth onAuthenticated={(session) => { setSession(session); setUser(session.user); notify(`Welcome, ${session.user.name}`); }} /> : <>
         {view === 'overview' && <Overview setView={setView} user={user} />}
         {view === 'placement' && <PlacementTest setView={setView} notify={notify} user={user} onLevelUpdated={handleLevelUpdated} />}
         {view === 'writing' && <Writing notify={notify} />}
-        {view === 'grammar' && <GrammarEnhanced notify={notify} />}
+        {view === 'grammar' && (
+          isGrammarLabV2FeatureEnabled()
+            ? <GrammarLabV2 notify={notify} user={user} setView={setView} />
+            : (
+              <button onClick={() => setView('overview')}>Grammar Lab is unavailable. Return to overview</button>
+            )
+        )}
         {view === 'vocabulary' && <VocabularyEnhanced notify={notify} />}
         {view === 'exam' && <Exam notify={notify} />}
         {view === 'roleplay' && <Roleplay notify={notify} />}
@@ -86,14 +99,14 @@ function Auth({ onAuthenticated }) {
       <form onSubmit={submit}>
         {mode === 'signup' && <label>Name<input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Your name"/></label>}
         <label>Email<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="you@example.com"/></label>
-        <label>Password<input required type="password" minLength="8" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="At least 8 characters"/></label>
+        <label>Password<input required type="password" minLength={8} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} placeholder="At least 8 characters"/></label>
         {mode === 'signup' && <label>Current level<select value={form.languageLevel} onChange={e => setForm({ ...form, languageLevel: e.target.value })}>{['A1','A2','B1','B2','C1','C2'].map(level => <option key={level}>{level}</option>)}</select></label>}
         {error && <p className="form-error">{error}</p>}
         <button className="primary auth-submit" disabled={loading}>
           {loading ? <><span className="loader"/> Please wait</> : mode === 'login' ? 'Sign in' : 'Create account'} <ArrowRight size={16}/>
         </button>
       </form>
-      <button className="auth-switch" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}>
+      <button type="button" className="auth-switch" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}>
         {mode === 'login' ? 'New to Linguafy? Create an account' : 'Already have an account? Sign in'}
       </button>
     </div>
@@ -305,7 +318,7 @@ function InsightList({ title, items, tone }) {
 
 function PlacementTest({ setView, notify, user, onLevelUpdated }) {
   const [phase, setPhase] = useState('welcome'); // 'welcome' | 'countdown' | 'test' | 'results'
-  const [countdownStep, setCountdownStep] = useState(3);
+  const [countdownStep, setCountdownStep] = useState(/** @type {number | 'Go!'} */ (3));
   const [sessionId, setSessionId] = useState(null);
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [selectedOption, setSelectedOption] = useState(null);
@@ -816,11 +829,6 @@ function HeatmapQuestionModal({ topic, onClose }) {
             <div className="heatmap-q-text">{idx + 1}. {q.question}</div>
             <div className="heatmap-q-ans">
               Your Answer: <b style={{ color: q.isCorrect ? '#047857' : '#b91c1c' }}>{q.userAnswer || 'No answer'}</b>
-              {!q.isCorrect && (
-                <span style={{ marginLeft: 12, color: '#047857' }}>
-                  Correct: <b>{q.correctAnswer}</b>
-                </span>
-              )}
             </div>
             {q.explanation && (
               <div className="heatmap-q-expl">
