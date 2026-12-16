@@ -21,12 +21,27 @@ try {
  for(let i=0;i<100;i++){if(await fetch(api+'/health').then(r=>r.ok).catch(()=>false))break;await delay(200)}
  const session=await fetch(api+'/api/auth/signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:randomUUID()+'@example.org',password:randomUUID(),name:'Tester'})}).then(r=>r.json());
  assert(session.token);
+ // Complete general placement through the real API before entering the guarded workspace.
+ const cpv=async (action,body)=>{
+   const r=await fetch(api+'/api/placement/'+action,{method:'POST',headers:{
+     'content-type':'application/json', authorization:'Bearer '+session.token
+   },body:JSON.stringify(body)});
+   assert.equal(r.status,200);
+   return r.json();
+ };
+ const entry=await cpv('start',{});
+ let turn=entry;
+ for(let i=0;i<30;i++){
+   turn=await cpv('submit-answer',{session_id:entry.session_id,
+     question_id:turn.currentQuestion.id,user_answer_index:0});
+ }
+ assert(turn.completed);
  await page.addInitScript(s=>{localStorage.setItem('linguafy_token',s.token);localStorage.setItem('linguafy_user',JSON.stringify(s.user))},session);
  await page.goto(web);
  for(const path of ['/backend/src/services/local.js','/src/functions/grammarLabData.json','/Linguafy_R30_Handover/README.md'])assert(!(await fetch(web+path)).ok,path);
  console.log('private files denied');
  const click=async text=>page.getByText(text,{exact:true}).first().click();
- await click('Grammar lab');console.log('entered lab');
+ await page.locator('button.nav-link:not(.locked)').filter({hasText:'Grammar lab'}).first().click();console.log('entered lab');
  await click('Grammar Placement Pilot');
  const start=()=>click('Start 36-Item Grammar Placement Pilot');
  console.log('placement selected');await start();
