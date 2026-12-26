@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "target": "ES2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": [
+      "vite/client"
+    ]
+  },
+  "include": [
+    "src/functions/GrammarLabV2.jsx",
+    "src/functions/GrammarLabQuestion.jsx",
+    "src/functions/GrammarLabSessionModal.jsx",
+    "src/functions/grammarLabV2Client.js",
+    "src/main.jsx"
+  ]
+}
