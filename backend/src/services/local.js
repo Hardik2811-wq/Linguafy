@@ -1,8 +1,24 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+export const localDir = process.env.LINGUAFY_LOCAL_DIR || fileURLToPath(new URL('../../.local-r29/', import.meta.url));
+let store;
+function accounts() {
+  if (!store) {
+    mkdirSync(localDir, { recursive: true, mode: 0o700 });
+    store = new DatabaseSync(path.join(localDir, 'accounts.sqlite'));
+    store.exec('CREATE TABLE IF NOT EXISTS account(id TEXT PRIMARY KEY,email TEXT UNIQUE,name TEXT,level TEXT,hash BLOB); CREATE TABLE IF NOT EXISTS login(digest TEXT PRIMARY KEY,uid TEXT,expires INTEGER)');
+  }
+  return store;
+}
+const digest = token => createHash('sha256').update(token).digest('hex');
 
 export const local = {
-  users: new Map(), writing: [], grammarAttempts: [], vocabulary: [], vocabularyAttempts: [], exams: [], conversations: new Map(),
-  placementAttempts: new Map(), placementSessions: new Map(),
+  writing: [], grammarAttempts: [], vocabulary: [], vocabularyAttempts: [], exams: [], conversations: new Map(),
+  placementAttempts: new Map(), placementSessions: new Map(), grammarLabAttempts: [], grammarLabSessions: [], grammarLabEvents: [], grammarLabReviewFlags: [],
   drills: [
     { id: 1, pillar: 'subject_verb_agreement', question: 'Neither the manager nor the employees ___ available for comment.', options: { A: 'is', B: 'are' }, correct: 'B', difficulty: 2, explanation: 'With neither nor, the verb agrees with the closest subject. Employees is plural, so use are.' },
     { id: 2, pillar: 'subjunctive', question: 'The director suggested that every applicant ___ the form before Friday.', options: { A: 'submits', B: 'submit' }, correct: 'B', difficulty: 3, explanation: 'After suggest that, formal English uses the base verb form: submit.' },
@@ -19,14 +35,32 @@ export const local = {
     { word_id: 4, word: 'ephemeral', definition: 'Lasting for a very short time.', context_examples: ['The beauty of cherry blossoms is ephemeral.'], difficulty: 4, category: 'academic' },
     { word_id: 5, word: 'ubiquitous', definition: 'Present, appearing, or found everywhere.', context_examples: ['Smartphones are ubiquitous in modern cities.'], difficulty: 5, category: 'advanced' }
   ],
-  user(id = 'local-user') { return this.users.get(id) || { id, email: 'local@linguafy.app', name: 'Learner', level: 'B2' }; },
-  updateUserLevel(id, level) {
-    const u = this.user(id);
-    u.level = level;
-    this.users.set(id, u);
-    return u;
+  user(id) {
+    return accounts().prepare('SELECT id,email,name,level FROM account WHERE id=?').get(id);
   },
-  createUser(input) { const user = { id: randomUUID(), email: input.email, name: input.name || 'Learner', level: input.languageLevel || 'B2', password: input.password }; this.users.set(user.id, user); return user; },
-  findUser(email) { return [...this.users.values()].find((user) => user.email === email); },
-  session(user) { return `local-${user.id}`; }
+  updateUserLevel(id, level) {
+    accounts().prepare('UPDATE account SET level=? WHERE id=?').run(level,id);
+    return this.user(id);
+  },
+  createUser(input) {
+    const id = randomUUID();
+    accounts().prepare('INSERT INTO account VALUES(?,?,?,?,?)').run(id,input.email,input.name || 'Learner',input.languageLevel || 'B2',scryptSync(input.password,id,64));
+    return this.user(id);
+  },
+  findUser(email) {
+    return accounts().prepare('SELECT id,email,name,level FROM account WHERE email=?').get(email);
+  },
+  authenticate(email,password) {
+    const row = accounts().prepare('SELECT id,hash FROM account WHERE email=?').get(email);
+    return row && timingSafeEqual(row.hash,scryptSync(password,row.id,64)) ? this.user(row.id) : null;
+  },
+  session(user) {
+    const token = 'local-' + randomBytes(32).toString('hex');
+    accounts().prepare('INSERT INTO login VALUES(?,?,?)').run(digest(token),user.id,Date.now()+86400000);
+    return token;
+  },
+  resolve(token) {
+    const row = accounts().prepare('SELECT uid FROM login WHERE digest=? AND expires>?').get(digest(token),Date.now());
+    return row && this.user(row.uid);
+  }
 };

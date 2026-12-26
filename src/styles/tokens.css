@@ -1,0 +1,150 @@
+@font-face {
+  font-family: "Funnel Display";
+  src: url("/fonts/funnel-display-latin-ext.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D1, U+02D7-02D7, U+02DE-02DF, U+02EC-02EC, U+02EE-02EE, U+0370-03FF, U+1E00-1EFF, U+2000-206F, U+2074-2074, U+20AC-20AC, U+2122-2122, U+2191-2191, U+2193-2193, U+2212-2212, U+FEFF-FEFF;
+}
+
+@font-face {
+  font-family: "Funnel Display";
+  src: url("/fonts/funnel-display-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Funnel Sans";
+  src: url("/fonts/funnel-sans-latin-ext.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D1, U+02D7-02D7, U+02DE-02DF, U+02EC-02EC, U+02EE-02EE, U+0370-03FF, U+1E00-1EFF, U+2000-206F, U+2074-2074, U+20AC-20AC, U+2122-2122, U+2191-2191, U+2193-2193, U+2212-2212, U+FEFF-FEFF;
+}
+
+@font-face {
+  font-family: "Funnel Sans";
+  src: url("/fonts/funnel-sans-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Spacing scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  /* Type scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-sub: 1.05rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem;
+  --text-display: 1.728rem;
+  --text-section: 1.2rem;
+  --text-title: 1rem;
+  --text-lead: 1rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-exit: 160ms;
+  --dur-short: 220ms;
+  --dur-enter: 260ms;
+  --dur-long: 420ms;
+
+  /* Layout & z-index */
+  --container: 1440px;
+  --gutter: 64px;
+  --gap-columns: 32px;
+  --section-gap-s: 120px;
+  --section-gap: 144px;
+  --section-gap-l: 176px;
+  --rail-width: 248px;
+  --topbar-h: 64px;
+  --control-h: 44px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* Sunlit plaster & deep pool-blue ink */
+  --color-paper: oklch(98.2% 0.006 95);
+  --color-paper-2: oklch(96.4% 0.006 95);
+  --color-paper-3: oklch(93.6% 0.008 95);
+  --color-ink: oklch(23% 0.035 245);
+  --color-ink-2: oklch(36% 0.035 245);
+  --color-muted: oklch(50% 0.025 240);
+  --color-rule: oklch(89.5% 0.008 230);
+  --color-rule-2: oklch(93.5% 0.006 230);
+
+  /* Single primary accent */
+  --color-accent: oklch(50% 0.12 234);
+  --color-accent-hi: oklch(44% 0.12 236);
+  --color-accent-ink: oklch(99% 0.003 95);
+  --color-accent-soft: oklch(94% 0.025 220);
+  --color-focus: oklch(56% 0.14 234);
+
+  /* Semantic state tokens */
+  --color-success: oklch(50% 0.12 150);
+  --color-success-soft: oklch(94.5% 0.03 150);
+  --color-warning: oklch(48% 0.14 70);
+  --color-warning-soft: oklch(95% 0.035 80);
+  --color-error: oklch(52% 0.19 27);
+  --color-error-soft: oklch(94.5% 0.035 27);
+
+  /* Refract light, shade & prism caustics */
+  --color-shade: oklch(86% 0.05 212);
+  --color-shade-2: oklch(74% 0.07 220);
+  --color-light: oklch(99.7% 0.004 95);
+  --spec-1: oklch(78% 0.15 32);
+  --spec-2: oklch(90% 0.15 105);
+  --spec-3: oklch(82% 0.13 175);
+  --spec-4: oklch(66% 0.15 270);
+  --color-slot: oklch(86% 0.05 212);
+
+  /* Refract optics */
+  --edge-light: inset 0 1px 0 oklch(100% 0 0 / 0.9), inset 0 0 0 1px oklch(100% 0 0 / 0.55);
+  --edge-rim: inset 0 0 0 1px oklch(89.5% 0.008 230 / 0.72);
+  --shadow-card: 18px 28px 48px -26px oklch(52% 0.09 220 / 0.38), 2px 3px 6px -2px oklch(40% 0.05 230 / 0.12);
+  --shadow-cast: 28px 40px 70px -30px oklch(60% 0.11 212 / 0.45);
+
+  /* Typography */
+  --font-display: "Funnel Display", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
+  --tracking-display: -0.032em;
+  --display-weight: 400;
+
+  /* Geometry & Chrome */
+  --radius-card: 22px;
+  --radius-inner: 12px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --brand-mark-size: 32px;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232e3f4f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}

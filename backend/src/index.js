@@ -9,6 +9,9 @@ import exam from './routes/exam.js';
 import conversation from './routes/conversation.js';
 import dashboard from './routes/dashboard.js';
 import placement from './routes/placement.js';
+
+import grammarLabV2 from './routes/grammarLabV2.js';
+import { isDraftV2Enabled } from './services/r29/runtime.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 
 const app = express();
@@ -41,13 +44,16 @@ if (allowAll) {
   }));
   console.log(`[cors] allowing origins: ${config.frontendOrigin}`);
 }
+if (isDraftV2Enabled()) {
+  app.use('/api/grammar-lab/v2', grammarLabV2);
+}
 app.use(express.json({ limit: '1mb' }));
 app.get('/', (_req, res) => res.json({
   ok: true,
   service: 'Linguafy API',
   app: config.frontendOrigin,
   health: '/health',
-  endpoints: ['/api/auth/signup', '/api/auth/login', '/api/feedback/analyze-text', '/api/drills/grammar', '/api/vocabulary/daily', '/api/exam/submit', '/api/conversation/send', '/api/user/progress', '/api/placement/start']
+  endpoints: ['/api/auth/signup', '/api/auth/login', '/api/feedback/analyze-text', '/api/drills/grammar', '/api/vocabulary/daily', '/api/exam/submit', '/api/conversation/send', '/api/user/progress', '/api/placement/start', ...(isDraftV2Enabled() ? ['/api/grammar-lab/v2/:action'] : [])]
 }));
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'linguafy-api' }));
 app.use('/api/auth', auth);
@@ -55,10 +61,12 @@ app.use('/api/feedback', writing);
 app.use('/api/feedback', grammar);
 app.use('/api/feedback', vocabulary);
 app.use('/api/drills', grammar);
+app.use('/api/grammar', grammar);
+
 app.use('/api/vocabulary', vocabulary);
 app.use('/api/exam', exam);
 app.use('/api/conversation', conversation);
 app.use('/api/user', dashboard);
 app.use('/api/placement', placement);
 app.use(notFound); app.use(errorHandler);
-app.listen(config.port, () => console.log(`Linguafy API listening on http://localhost:${config.port}`));
+app.listen(config.port, process.env.HOST || '127.0.0.1', () => console.log(`Linguafy API listening on http://localhost:${config.port}`));
